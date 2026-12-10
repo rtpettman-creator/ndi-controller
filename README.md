@@ -31,3 +31,25 @@ Or open the folder in Android Studio.
 Note: Android Studio's bundled JDK is 25, so the project uses Gradle 9.8.2 and AGP 9.4.1.
 Set `JAVA_HOME` to Android Studio's `jbr` folder if building from a terminal.
 `local.properties` holds the local SDK path and is not committed.
+
+## Testing checklist (do with the camera clear of obstacles)
+Core
+- [ ] Camera is found by scan, or by entering its IP
+- [ ] Live video appears; "Video" status reaches playing
+- [ ] Hold up / down / left / right: camera moves that way; release stops immediately
+- [ ] Slide a finger between zones: direction changes without lifting
+- [ ] Touching the centre does not move the camera
+- [ ] Pinch out / in zooms in / out; a pinch does not pan or tilt
+- [ ] Hold + / - zooms; release stops
+- [ ] Long-press a preset button saves; tap recalls that position
+- [ ] Hide / Show removes and restores the bottom row
+- [ ] Closing and reopening the app reconnects automatically
+
+Safety (the camera must never keep moving)
+- [ ] Start a move, then press Home / switch apps: camera stops
+- [ ] Start a move, then lock the screen: camera stops
+- [ ] Start a move, then turn Wi-Fi off: camera stops (note how long it takes)
+- [ ] Start a move, then unplug the camera's network: app recovers when it returns
+- [ ] Rotate the phone during a move: camera stops, controls still work
+
+Known gaps: there is no server-side stop watchdog; the app is the only thing that sends stop.
