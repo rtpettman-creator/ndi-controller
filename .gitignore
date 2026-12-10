@@ -1,0 +1,14 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+NDI 6 SDK (Android)/
+
+# Not part of the app: vendor installer (license), camera traffic captures, local screenshots, tool caches
+NDI 6 SDK (Android).exe
+*.har
+screen.png
+phone.png
+.kotlin/
+.cxx/
