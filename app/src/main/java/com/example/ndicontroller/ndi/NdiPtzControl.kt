@@ -4,6 +4,7 @@ import com.example.ndicontroller.camera.Capabilities
 import com.example.ndicontroller.camera.CameraControl
 import com.example.ndicontroller.camera.Direction
 import com.example.ndicontroller.camera.ZoomDirection
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -31,20 +32,24 @@ class NdiPtzControl(
             Direction.LEFT -> s to 0f
             Direction.RIGHT -> -s to 0f
         }
+        Log.i(TAG, "panTiltStart $direction pan=$pan tilt=$tilt")
         withContext(Dispatchers.IO) { receiver.panTiltSpeed(pan, tilt) }
     }
 
     override suspend fun panTiltStop() {
-        withContext(Dispatchers.IO) { receiver.panTiltSpeed(0f, 0f) }
+        val ok = withContext(Dispatchers.IO) { receiver.panTiltSpeed(0f, 0f) }
+        Log.i(TAG, "panTiltStop sent=$ok")
     }
 
     override suspend fun zoomStart(direction: ZoomDirection, speed: Float) {
         val s = speed.coerceIn(0f, 1f)
+        Log.i(TAG, "zoomStart $direction speed=$s")
         withContext(Dispatchers.IO) { receiver.zoomSpeed(if (direction == ZoomDirection.IN) s else -s) }
     }
 
     override suspend fun zoomStop() {
-        withContext(Dispatchers.IO) { receiver.zoomSpeed(0f) }
+        val ok = withContext(Dispatchers.IO) { receiver.zoomSpeed(0f) }
+        Log.i(TAG, "zoomStop sent=$ok")
     }
 
     override suspend fun storePreset(number: Int) {
@@ -61,4 +66,6 @@ class NdiPtzControl(
     override suspend fun goHome() {
         withContext(Dispatchers.IO) { receiver.panTiltAbsolute(0f, 0f) }
     }
+
+    private companion object { const val TAG = "NdiPtz" }
 }

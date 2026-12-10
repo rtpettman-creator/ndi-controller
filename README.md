@@ -38,7 +38,7 @@ Set `JAVA_HOME` to Android Studio's `jbr` folder if building from a terminal.
 Core
 - [ ] Camera is found by scan, or by entering its IP
 - [ ] Live video appears; "Video" status reaches playing
-- [ ] Hold up / down / left / right: camera moves that way; release stops immediately
+- [x] Hold up / down / left / right: camera moves that way; release stops immediately
 - [ ] Slide a finger between zones: direction changes without lifting
 - [ ] Touching the centre does not move the camera
 - [ ] Pinch out / in zooms in / out; a pinch does not pan or tilt
@@ -48,10 +48,12 @@ Core
 - [ ] Closing and reopening the app reconnects automatically
 
 Safety (the camera must never keep moving)
-- [ ] Start a move, then press Home / switch apps: camera stops
-- [ ] Start a move, then lock the screen: camera stops
+- [x] Start a move, then press Home / switch apps: camera stops
+- [x] Start a move, then lock the screen: camera stops
 - [ ] Start a move, then turn Wi-Fi off: camera stops (note how long it takes)
 - [ ] Start a move, then unplug the camera's network: app recovers when it returns
-- [ ] Rotate the phone during a move: camera stops, controls still work
+- [x] Rotate the phone during a move: camera stops, controls still work
+
+Tested on the RL500 (Dec 2026): items ticked above passed. Not yet tested: Wi-Fi loss during a move, camera network loss, and the remaining core checks.
 
 Known gaps: there is no server-side stop watchdog; the app is the only thing that sends stop.
