@@ -19,6 +19,8 @@ Native Android app to view and control a Clear Touch RL500 NDI PTZ camera. See
 The NDI SDK is not redistributed here (see its license). Register and download "NDI SDK for Android" from
 https://ndi.video/for-developers/ndi-sdk/download/ and extract it so the folder is `NDI 6 SDK (Android)/`
 in the project root (it must contain `Include/` and `Lib/<abi>/libndi.so`). The folder is git-ignored.
+To keep the SDK elsewhere, add this line to `local.properties` (forward slashes), or set the `NDI_SDK_DIR` environment variable:
+`ndi.sdk.dir=C:/Program Files/NDI/NDI 6 SDK (Android)`
 Also install the Android NDK (30.0.16248370) and CMake (4.1.2) from Android Studio's SDK Manager.
 
 ## Build

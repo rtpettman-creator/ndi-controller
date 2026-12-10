@@ -1,9 +1,22 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val ndiSdkDir = rootProject.file("NDI 6 SDK (Android)")
+// Where the NDI SDK lives. Resolution order: `ndi.sdk.dir` in local.properties, the NDI_SDK_DIR environment
+// variable, then the "NDI 6 SDK (Android)" folder in the project root. Use forward slashes in local.properties.
+val ndiSdkDir: File = run {
+    val props = Properties()
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { props.load(it) }
+    val configured = props.getProperty("ndi.sdk.dir") ?: System.getenv("NDI_SDK_DIR")
+    if (configured != null) file(configured) else rootProject.file("NDI 6 SDK (Android)")
+}
+require(ndiSdkDir.resolve("Lib").isDirectory && ndiSdkDir.resolve("Include").isDirectory) {
+    "NDI SDK not found at '${ndiSdkDir.path}'. Set ndi.sdk.dir in local.properties (forward slashes) or the " +
+        "NDI_SDK_DIR environment variable to the folder that contains Include/ and Lib/."
+}
 
 android {
     namespace = "com.example.ndicontroller"
