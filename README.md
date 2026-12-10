@@ -15,6 +15,12 @@ Native Android app to view and control a Clear Touch RL500 NDI PTZ camera. See
 - `PtzController`: dedupes commands, makes pan/tilt and zoom exclusive, always stops on release / `onStop`
 - Not yet: NDI video, RL500 HTTP adapter, settings, discovery
 
+## NDI SDK setup (required, not included)
+The NDI SDK is not redistributed here (see its license). Register and download "NDI SDK for Android" from
+https://ndi.video/for-developers/ndi-sdk/download/ and extract it so the folder is `NDI 6 SDK (Android)/`
+in the project root (it must contain `Include/` and `Lib/<abi>/libndi.so`). The folder is git-ignored.
+Also install the Android NDK (30.0.16248370) and CMake (4.1.2) from Android Studio's SDK Manager.
+
 ## Build
 ```
 gradlew.bat :app:testDebugUnitTest
