@@ -30,7 +30,8 @@ android {
         versionCode = 1
         versionName = "0.1.0"
 
-        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        // Phones are arm64-v8a; x86_64 is for emulators. Override: -Pabis=arm64-v8a
+        ndk { abiFilters += ((findProperty("abis") as String?)?.split(",") ?: listOf("arm64-v8a", "x86_64")) }
         externalNativeBuild {
             cmake { arguments += "-DNDI_SDK_DIR=${ndiSdkDir.absolutePath.replace('\\', '/')}" }
         }
@@ -47,9 +48,25 @@ android {
     sourceSets["main"].jniLibs.srcDir(ndiSdkDir.resolve("Lib"))
     packaging { jniLibs { excludes += "**/libndifile.so" } }
 
+    // Release signing comes from keystore.properties (git-ignored). Without it, release builds are unsigned.
+    val keystoreProps = Properties().apply {
+        rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+    }
+    signingConfigs {
+        if (keystoreProps.isNotEmpty()) {
+            create("release") {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
     compileOptions {
@@ -60,6 +77,18 @@ android {
         compose = true
     }
 }
+
+// NDI's license requires shipping its notices file with the binaries. Copy it from the SDK at build time so the
+// SDK's files are never committed to this repo; the app shows them in its About screen.
+val ndiNoticesDir: File = layout.buildDirectory.dir("generated/ndiNotices").get().asFile
+val copyNdiNotices = tasks.register<Copy>("copyNdiNotices") {
+    from(ndiSdkDir.resolve("Lib/arm64-v8a/libndi_licenses.txt")) { rename { "ndi_licenses.txt" } }
+    from(ndiSdkDir.resolve("Lib/arm64-v8a/libndi_bonjour_license.txt")) { rename { "ndi_bonjour_license.txt" } }
+    into(ndiNoticesDir)
+}
+android.sourceSets["main"].assets.srcDir(ndiNoticesDir)
+// Anything that reads the assets folder (packaging, lint) must run after the copy.
+tasks.configureEach { if (name != "copyNdiNotices" && (name.contains("Assets") || name.contains("Lint", ignoreCase = true))) dependsOn(copyNdiNotices) }
 
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.10.01"))

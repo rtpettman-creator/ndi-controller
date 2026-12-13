@@ -46,9 +46,11 @@ import com.example.ndicontroller.ndi.NdiPtzControl
 import com.example.ndicontroller.ndi.NdiReceiver
 import com.example.ndicontroller.ndi.NdiSource
 import com.example.ndicontroller.camera.ZoomDirection
+import com.example.ndicontroller.ui.AboutDialog
 import com.example.ndicontroller.ui.HoldButton
 import com.example.ndicontroller.ui.PresetBar
 import com.example.ndicontroller.ui.RtspVideo
+import com.example.ndicontroller.ui.TermsDialog
 import com.example.ndicontroller.ui.VideoTouchSurface
 import kotlinx.coroutines.launch
 
@@ -88,6 +90,9 @@ class MainActivity : ComponentActivity() {
                 onPresetNumbersChanged = { prefs.edit().putString("preset_numbers", it).apply() },
                 initialControlsVisible = prefs.getBoolean("controls_visible", true),
                 onControlsVisibleChanged = { prefs.edit().putBoolean("controls_visible", it).apply() },
+                initialTermsAccepted = prefs.getBoolean("terms_accepted_v1", false),
+                onTermsAccepted = { prefs.edit().putBoolean("terms_accepted_v1", true).apply() },
+                onExit = { finish() },
                 initialShowDebug = prefs.getBoolean("show_debug", false),
                 onShowDebugChanged = { prefs.edit().putBoolean("show_debug", it).apply() },
                 fake = fake,
@@ -149,6 +154,9 @@ private fun ControllerScreen(
     onPresetNumbersChanged: (String) -> Unit,
     initialControlsVisible: Boolean,
     onControlsVisibleChanged: (Boolean) -> Unit,
+    initialTermsAccepted: Boolean,
+    onTermsAccepted: () -> Unit,
+    onExit: () -> Unit,
     initialShowDebug: Boolean,
     onShowDebugChanged: (Boolean) -> Unit,
     initialSource: NdiSource?,
@@ -169,6 +177,8 @@ private fun ControllerScreen(
     var extraIp by remember { mutableStateOf(initialIp) }
     var status by remember { mutableStateOf("Not connected") }
     var showDebug by remember { mutableStateOf(initialShowDebug) }
+    var termsAccepted by remember { mutableStateOf(initialTermsAccepted) }
+    var showAbout by remember { mutableStateOf(false) }
     var controlsVisible by remember { mutableStateOf(initialControlsVisible) }
     var user by remember { mutableStateOf(initialUser) }
     var password by remember { mutableStateOf("") } // never shown or read back; stored encrypted
@@ -194,7 +204,8 @@ private fun ControllerScreen(
     }
 
     // Reconnect to the last camera automatically when the app opens.
-    LaunchedEffect(Unit) { initialSource?.let { connectTo(it) } }
+    // (Not before the terms have been accepted.)
+    LaunchedEffect(termsAccepted) { if (termsAccepted) initialSource?.let { connectTo(it) } }
 
     // No opaque background here: the video surface sits behind the window and would be hidden.
     Box(Modifier.fillMaxSize()) {
@@ -307,6 +318,7 @@ private fun ControllerScreen(
                     }
                 }
                 if (connected) Button(onClick = onDisconnect) { Text("Disconnect") }
+                Button(onClick = { showAbout = true }) { Text("About & licenses") }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Switch(
                         checked = showDebug,
@@ -358,6 +370,9 @@ private fun ControllerScreen(
                     onPress = { controller.setZoom(ZoomDirection.IN, 0.7f) }, onRelease = { controller.setZoom(null) })
             }
         }
+
+        if (!termsAccepted) TermsDialog(onAccept = { termsAccepted = true; onTermsAccepted() }, onDecline = onExit)
+        if (showAbout) AboutDialog(onDismiss = { showAbout = false })
     }
 }
 

@@ -12,3 +12,7 @@ screen.png
 phone.png
 .kotlin/
 .cxx/
+
+keystore.properties
+*.jks
+release/
