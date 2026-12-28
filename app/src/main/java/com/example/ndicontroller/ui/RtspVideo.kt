@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +58,7 @@ private class VideoSession(
                 Log.i(TAG, "rtsp: $st")
                 main.post {
                     if (st.startsWith("error")) onError(st) else onState(st)
+                    if (st == "playing") onError(null) // also clears the error after a reconnect
                 }
             },
         ).also { it.start() }
@@ -86,20 +88,24 @@ fun RtspVideo(
     DisposableEffect(session) { onDispose { session.detach() } }
 
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        AndroidView(
-            modifier = Modifier.aspectRatio(16f / 9f),
-            factory = { ctx ->
-                TextureView(ctx).apply {
-                    isClickable = false
-                    isFocusable = false
-                    surfaceTextureListener = object : TextureView.SurfaceTextureListener {
-                        override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) = session.attach(st)
-                        override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) {}
-                        override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean { session.detach(); return true }
-                        override fun onSurfaceTextureUpdated(st: SurfaceTexture) {}
+        // AndroidView runs its factory only once, so without the key a new URL (camera at another IP) would
+        // leave the TextureView driving the old, detached session and the new one would never start.
+        key(session) {
+            AndroidView(
+                modifier = Modifier.aspectRatio(16f / 9f),
+                factory = { ctx ->
+                    TextureView(ctx).apply {
+                        isClickable = false
+                        isFocusable = false
+                        surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+                            override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) = session.attach(st)
+                            override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) {}
+                            override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean { session.detach(); return true }
+                            override fun onSurfaceTextureUpdated(st: SurfaceTexture) {}
+                        }
                     }
-                }
-            },
-        )
+                },
+            )
+        }
     }
 }
